@@ -66,6 +66,26 @@ it('mewajibkan catatan saat tahap berubah', function () {
     ])->assertInvalid(['notes']);
 });
 
+it('mengembalikan error validasi inertia bukan json', function () {
+    $legalCase = LegalCase::factory()->atStage(CaseStage::Mediation)->create();
+
+    $response = $this
+        ->from(route('cases.index'))
+        ->withHeaders(['X-Inertia' => 'true'])
+        ->patch(route('cases.update', $legalCase), [
+            'stage' => CaseStage::Adjudication->value,
+            'pic' => $legalCase->pic,
+            'notes' => '',
+        ]);
+
+    $response
+        ->assertRedirect(route('cases.index'))
+        ->assertSessionHasErrors(['notes']);
+
+    expect($response->headers->get('content-type') ?? '')
+        ->not->toContain('application/json');
+});
+
 it('mengizinkan ubah pic tanpa catatan jika tahap sama', function () {
     $legalCase = LegalCase::factory()->atStage(CaseStage::Mediation)->create([
         'pic' => 'PIC Lama',

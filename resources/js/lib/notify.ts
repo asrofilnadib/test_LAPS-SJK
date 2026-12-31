@@ -20,21 +20,33 @@ export function notifySuccess(title: string): void {
 }
 
 export function notifyError(title: string, text?: string): void {
-    void toast.fire({
+    void Swal.fire({
         icon: 'error',
         title,
         text,
+        confirmButtonText: 'Mengerti',
+    });
+}
+
+export function notifyWarning(title: string, text?: string): void {
+    void Swal.fire({
+        icon: 'warning',
+        title,
+        text,
+        confirmButtonText: 'Mengerti',
     });
 }
 
 export function notifyValidationErrors(
     errors: Record<string, string | string[]>,
 ): void {
-    const first = Object.values(errors)[0];
-    const message = Array.isArray(first) ? first[0] : first;
+    const messages = Object.values(errors)
+        .flatMap((value) => (Array.isArray(value) ? value : [value]))
+        .filter((value): value is string => Boolean(value));
 
-    notifyError(
-        message ?? 'Periksa kembali data yang Anda masukkan.',
+    notifyWarning(
+        'Tidak dapat menyimpan',
+        messages[0] ?? 'Periksa kembali data yang Anda masukkan.',
     );
 }
 
