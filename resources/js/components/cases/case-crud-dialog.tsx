@@ -264,12 +264,15 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
                             id="case-edit-form"
                         >
                             <FormField label="Pilih perkara" id="edit-select">
-                                <CaseSelectize
-                                    id="edit-case-selectize"
-                                    cases={cases}
-                                    value={editForm.data.legal_case_id}
-                                    onChange={loadEditCase}
-                                />
+                                {tab === 'edit' && (
+                                    <CaseSelectize
+                                        id="edit-case-selectize"
+                                        cases={cases}
+                                        value={editForm.data.legal_case_id}
+                                        onChange={loadEditCase}
+                                        enabled
+                                    />
+                                )}
                             </FormField>
                             <FormField
                                 label="Nomor perkara"
@@ -322,17 +325,20 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
                     <TabsContent value="delete" className="mt-3">
                         <div className="grid gap-3">
                             <FormField label="Pilih perkara" id="delete-select">
-                                <CaseSelectize
-                                    id="delete-case-selectize"
-                                    cases={cases}
-                                    value={deleteForm.data.legal_case_id}
-                                    onChange={(legalCaseId) =>
-                                        deleteForm.setData(
-                                            'legal_case_id',
-                                            legalCaseId,
-                                        )
-                                    }
-                                />
+                                {tab === 'delete' && (
+                                    <CaseSelectize
+                                        id="delete-case-selectize"
+                                        cases={cases}
+                                        value={deleteForm.data.legal_case_id}
+                                        onChange={(legalCaseId) =>
+                                            deleteForm.setData(
+                                                'legal_case_id',
+                                                legalCaseId,
+                                            )
+                                        }
+                                        enabled
+                                    />
+                                )}
                             </FormField>
                             {selectedForDelete && (
                                 <p className="rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-2 text-xs text-destructive">
@@ -348,11 +354,12 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
                     </TabsContent>
                 </Tabs>
 
-                <DialogFooter className="mt-2 border-t-0 bg-transparent p-0 sm:justify-end">
+                <DialogFooter className="gap-2 sm:justify-end">
                     {tab === 'create' && (
                         <Button
                             type="submit"
                             form="case-create-form"
+                            className="min-w-36"
                             disabled={createForm.processing}
                         >
                             Simpan perkara
@@ -362,6 +369,7 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
                         <Button
                             type="submit"
                             form="case-edit-form"
+                            className="min-w-36"
                             disabled={editForm.processing}
                         >
                             Perbarui data
@@ -371,6 +379,7 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
                         <Button
                             type="button"
                             variant="destructive"
+                            className="min-w-36"
                             disabled={!deleteForm.data.legal_case_id}
                             onClick={submitDelete}
                         >

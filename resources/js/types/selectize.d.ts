@@ -10,6 +10,7 @@ declare global {
     interface SelectizeOptions {
         placeholder?: string;
         allowEmptyOption?: boolean;
+        copyClassesToDropdown?: boolean;
         dropdownParent?: string | null;
         maxItems?: number | null;
         valueField?: string;

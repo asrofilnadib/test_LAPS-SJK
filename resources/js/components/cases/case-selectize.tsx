@@ -14,6 +14,7 @@ type CaseSelectizeProps = {
     value: string;
     onChange: (legalCaseId: string) => void;
     placeholder?: string;
+    enabled?: boolean;
 };
 
 function toOptions(cases: LegalCaseRow[]): SelectizeOptionData[] {
@@ -30,6 +31,7 @@ export function CaseSelectize({
     value,
     onChange,
     placeholder = 'Pilih perkara',
+    enabled = true,
 }: CaseSelectizeProps) {
     const selectRef = useRef<HTMLSelectElement>(null);
     const onChangeRef = useRef(onChange);
@@ -37,7 +39,7 @@ export function CaseSelectize({
 
     useEffect(() => {
         const element = selectRef.current;
-        if (!element) {
+        if (!element || !enabled) {
             return;
         }
 
@@ -47,6 +49,7 @@ export function CaseSelectize({
             placeholder,
             allowEmptyOption: true,
             maxItems: 1,
+            copyClassesToDropdown: false,
             dropdownParent: 'body',
             valueField: 'value',
             labelField: 'text',
@@ -78,11 +81,11 @@ export function CaseSelectize({
         return () => {
             api.destroy();
         };
-    }, [id]);
+    }, [id, enabled, placeholder]);
 
     useEffect(() => {
         const api = selectRef.current?.selectize;
-        if (!api) {
+        if (!api || !enabled) {
             return;
         }
 
