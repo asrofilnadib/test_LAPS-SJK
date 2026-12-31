@@ -15,6 +15,7 @@ Studi kasus mini aplikasi manajemen perkara (satu halaman): tabel perkara, perub
 | --------- | ---------------------------------- |
 | Backend   | Laravel 13, PHP 8.3                |
 | Frontend  | React 19 + Inertia.js v3           |
+| UI        | shadcn/ui (Base UI + Tailwind v4) |
 | Styling   | Tailwind CSS v4                    |
 | Database  | MySQL 8 (atau SQLite untuk testing) |
 
@@ -31,7 +32,9 @@ app/
   Services/LegalCaseService.php
 database/migrations/            # legal_cases, legal_case_status_histories
 database/seeders/LegalCaseSeeder.php
+resources/js/components/ui/       # komponen shadcn (button, table, select, …)
 resources/js/pages/cases/index.tsx
+components.json                  # konfigurasi shadcn CLI
 routes/web.php
 tests/Feature/LegalCaseStatusUpdateTest.php
 ```
@@ -63,6 +66,12 @@ php artisan db:seed
 npm install
 npm run build
 php artisan serve
+```
+
+Menambah komponen shadcn lain:
+
+```bash
+npx shadcn@latest add dialog tabs -y
 ```
 
 Untuk development dengan hot reload:
