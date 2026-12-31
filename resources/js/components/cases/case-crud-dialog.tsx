@@ -17,6 +17,8 @@ import {
     store as storeLegalCase,
     updateDetails as updateLegalCaseDetails,
 } from '@/actions/App/Http/Controllers/Api/LegalCaseController';
+import { seamlessMutationOptions } from '@/lib/inertia-seamless';
+import { confirmDelete } from '@/lib/notify';
 import type { LegalCaseRow } from '@/types/cases';
 import { router, useForm } from '@inertiajs/react';
 import { FolderKanbanIcon } from 'lucide-react';
@@ -113,13 +115,16 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
 
     const submitCreate = (event: React.FormEvent) => {
         event.preventDefault();
-        createForm.post(storeLegalCase.url(), {
-            preserveScroll: true,
-            onSuccess: () => {
-                createForm.reset();
-                setOpen(false);
-            },
-        });
+        createForm.post(
+            storeLegalCase.url(),
+            seamlessMutationOptions({
+                successMessage: 'Perkara baru berhasil ditambahkan.',
+                onSuccess: () => {
+                    createForm.reset();
+                    setOpen(false);
+                },
+            }),
+        );
     };
 
     const submitEdit = (event: React.FormEvent) => {
@@ -129,22 +134,39 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
             return;
         }
 
-        editForm.put(updateLegalCaseDetails.url(Number(id)), {
-            preserveScroll: true,
-            onSuccess: () => setOpen(false),
-        });
+        editForm.put(
+            updateLegalCaseDetails.url(Number(id)),
+            seamlessMutationOptions({
+                successMessage: 'Data perkara berhasil diubah.',
+                onSuccess: () => setOpen(false),
+            }),
+        );
     };
 
-    const submitDelete = () => {
+    const submitDelete = async () => {
         const id = deleteForm.data.legal_case_id;
         if (!id) {
             return;
         }
 
-        router.delete(destroyLegalCase.url(Number(id)), {
-            preserveScroll: true,
-            onSuccess: () => setOpen(false),
-        });
+        const match = cases.find((c) => c.id === Number(id));
+        const confirmed = await confirmDelete(
+            match
+                ? `${match.case_number} — ${match.title}`
+                : 'Tindakan ini tidak dapat dibatalkan.',
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        router.delete(
+            destroyLegalCase.url(Number(id)),
+            seamlessMutationOptions({
+                successMessage: 'Perkara berhasil dihapus.',
+                onSuccess: () => setOpen(false),
+            }),
+        );
     };
 
     const selectedForDelete = cases.find(

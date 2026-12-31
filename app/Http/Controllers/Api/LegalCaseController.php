@@ -19,9 +19,7 @@ class LegalCaseController extends Controller
     ): RedirectResponse {
         $legalCaseService->create($request->validated());
 
-        return redirect()
-            ->route('cases.index')
-            ->with('success', 'Perkara baru berhasil ditambahkan.');
+        return redirect()->route('cases.index');
     }
 
     public function update(
@@ -38,9 +36,7 @@ class LegalCaseController extends Controller
             $validated['notes'] ?? null,
         );
 
-        return redirect()
-            ->route('cases.index')
-            ->with('success', 'Perkara berhasil diperbarui.');
+        return redirect()->route('cases.index');
     }
 
     public function updateDetails(
@@ -50,9 +46,7 @@ class LegalCaseController extends Controller
     ): RedirectResponse {
         $legalCaseService->updateDetails($legalCase, $request->validated());
 
-        return redirect()
-            ->route('cases.index')
-            ->with('success', 'Data perkara berhasil diubah.');
+        return redirect()->route('cases.index');
     }
 
     public function destroy(
@@ -61,8 +55,6 @@ class LegalCaseController extends Controller
     ): RedirectResponse {
         $legalCaseService->delete($legalCase);
 
-        return redirect()
-            ->route('cases.index')
-            ->with('success', 'Perkara berhasil dihapus.');
+        return redirect()->route('cases.index');
     }
 }

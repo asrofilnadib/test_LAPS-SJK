@@ -1,6 +1,6 @@
 import { update as updateLegalCase } from '@/actions/App/Http/Controllers/Api/LegalCaseController';
 import { CaseCrudDialog } from '@/components/cases/case-crud-dialog';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { seamlessMutationOptions } from '@/lib/inertia-seamless';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,7 +30,6 @@ import {
 import { cn } from '@/lib/utils';
 import type { CasesIndexPageProps, LegalCaseRow } from '@/types/cases';
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { CheckCircle2Icon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 const pageContainerClass =
@@ -81,10 +80,13 @@ function CaseRowForm({ legalCase, onSelect, isSelected }: CaseRowFormProps) {
 
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
-        form.patch(updateLegalCase.url(legalCase.id), {
-            preserveScroll: true,
-            onSuccess: () => form.setData('notes', ''),
-        });
+        form.patch(
+            updateLegalCase.url(legalCase.id),
+            seamlessMutationOptions({
+                successMessage: 'Perkara berhasil diperbarui.',
+                onSuccess: () => form.setData('notes', ''),
+            }),
+        );
     };
 
     const stopRowClick = (event: React.MouseEvent) => {
@@ -258,10 +260,20 @@ function HistoryPanel({
 }
 
 export default function CasesIndex() {
-    const { cases, flash } = usePage<CasesIndexPageProps>().props;
+    const { cases } = usePage<CasesIndexPageProps>().props;
     const [selectedId, setSelectedId] = useState<number | null>(
         cases[0]?.id ?? null,
     );
+
+    useEffect(() => {
+        if (selectedId === null) {
+            return;
+        }
+
+        if (!cases.some((legalCase) => legalCase.id === selectedId)) {
+            setSelectedId(cases[0]?.id ?? null);
+        }
+    }, [cases, selectedId]);
 
     const selectedCase = useMemo(
         () => cases.find((c) => c.id === selectedId) ?? null,
@@ -291,17 +303,6 @@ export default function CasesIndex() {
                         </p>
                     </div>
                 </header>
-
-                {flash.success && (
-                    <div className={cn(pageContainerClass, 'pt-3')}>
-                        <Alert className="border-emerald-200 bg-emerald-50 py-2 text-emerald-950">
-                            <CheckCircle2Icon className="size-4 text-emerald-600" />
-                            <AlertDescription className="text-sm">
-                                {flash.success}
-                            </AlertDescription>
-                        </Alert>
-                    </div>
-                )}
 
                 <main
                     className={cn(
