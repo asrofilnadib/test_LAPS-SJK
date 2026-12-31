@@ -34,7 +34,7 @@ function HistoryPanel({
                 </CardTitle>
                 {!selectedCase && (
                     <CardDescription className="text-xs">
-                        Pilih baris di tabel.
+                        Pilih baris, atau klik nomor untuk proses tahap.
                     </CardDescription>
                 )}
             </CardHeader>
@@ -143,8 +143,8 @@ export default function CasesIndex() {
                                     Daftar Perkara
                                 </CardTitle>
                                 <CardDescription className="text-xs">
-                                    Data table dengan sort, filter, dan
-                                    paginasi. Klik baris untuk riwayat.
+                                    Klik nomor perkara untuk melihat proses
+                                    tahap. Klik baris untuk ringkasan riwayat.
                                 </CardDescription>
                             </div>
                             <CaseCrudDialog

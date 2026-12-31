@@ -1,3 +1,5 @@
+import { CaseProcessDialog } from '@/components/cases/case-process-dialog';
+import { useCaseRowForm } from '@/components/cases/case-row-form-context';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,21 +10,10 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { stageBadgeClass } from '@/lib/case-pipeline';
 import { cn } from '@/lib/utils';
 import type { LegalCaseRow } from '@/types/cases';
-import { useCaseRowForm } from '@/components/cases/case-row-form-context';
-
-export function stageBadgeClass(stage: string): string {
-    const map: Record<string, string> = {
-        registration: 'border-slate-200 bg-slate-50 text-slate-800',
-        mediation: 'border-sky-200 bg-sky-50 text-sky-900',
-        adjudication: 'border-amber-200 bg-amber-50 text-amber-900',
-        decision: 'border-violet-200 bg-violet-50 text-violet-900',
-        completed: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-    };
-
-    return map[stage] ?? '';
-}
+import { useState } from 'react';
 
 function FieldError({ message }: { message?: string }) {
     if (!message) {
@@ -33,10 +24,26 @@ function FieldError({ message }: { message?: string }) {
 }
 
 export function CaseNumberCell({ legalCase }: { legalCase: LegalCaseRow }) {
+    const [open, setOpen] = useState(false);
+
     return (
-        <span className="font-mono text-xs font-medium">
-            {legalCase.case_number}
-        </span>
+        <>
+            <button
+                type="button"
+                className="rounded-sm font-mono text-xs font-medium text-left underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={(event) => {
+                    event.stopPropagation();
+                    setOpen(true);
+                }}
+            >
+                {legalCase.case_number}
+            </button>
+            <CaseProcessDialog
+                legalCase={legalCase}
+                open={open}
+                onOpenChange={setOpen}
+            />
+        </>
     );
 }
 
@@ -64,11 +71,13 @@ export function CaseStageBadgeCell({ legalCase }: { legalCase: LegalCaseRow }) {
 
 export function CaseStageSelectCell() {
     const { form, legalCase, stopRowClick } = useCaseRowForm();
+    const isCompleted = legalCase.stage === 'completed';
 
     return (
         <div onClick={stopRowClick} role="presentation">
             <Select
                 value={form.data.stage}
+                disabled={isCompleted}
                 onValueChange={(value) => {
                     if (value !== null) {
                         form.setData('stage', String(value));
@@ -96,7 +105,8 @@ export function CaseStageSelectCell() {
 }
 
 export function CasePicCell() {
-    const { form, stopRowClick } = useCaseRowForm();
+    const { form, legalCase, stopRowClick } = useCaseRowForm();
+    const isCompleted = legalCase.stage === 'completed';
 
     return (
         <div onClick={stopRowClick} role="presentation">
@@ -104,6 +114,7 @@ export function CasePicCell() {
                 value={form.data.pic}
                 onChange={(e) => form.setData('pic', e.target.value)}
                 className="h-8 min-w-[7rem]"
+                disabled={isCompleted}
                 aria-invalid={!!form.errors.pic}
             />
             <FieldError message={form.errors.pic} />
@@ -112,15 +123,24 @@ export function CasePicCell() {
 }
 
 export function CaseNotesCell() {
-    const { form, stageWillChange, stopRowClick } = useCaseRowForm();
+    const { form, legalCase, stageWillChange, stopRowClick } =
+        useCaseRowForm();
+    const isCompleted = legalCase.stage === 'completed';
 
     return (
         <div onClick={stopRowClick} role="presentation">
             <Input
                 value={form.data.notes}
                 onChange={(e) => form.setData('notes', e.target.value)}
-                placeholder={stageWillChange ? 'Catatan wajib' : 'Opsional'}
+                placeholder={
+                    isCompleted
+                        ? 'Terkunci'
+                        : stageWillChange
+                          ? 'Catatan wajib'
+                          : 'Opsional'
+                }
                 className="h-8 min-w-[8rem]"
+                disabled={isCompleted}
                 aria-invalid={!!form.errors.notes}
             />
             <FieldError message={form.errors.notes} />
@@ -129,7 +149,15 @@ export function CaseNotesCell() {
 }
 
 export function CaseSaveCell() {
-    const { form, submit, stopRowClick } = useCaseRowForm();
+    const { form, legalCase, submit, stopRowClick } = useCaseRowForm();
+
+    if (legalCase.stage === 'completed') {
+        return (
+            <div className="flex justify-center">
+                <span className="text-[11px] text-muted-foreground">—</span>
+            </div>
+        );
+    }
 
     return (
         <div
