@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { CaseSelectize } from '@/components/cases/case-selectize';
+import { CasePicker } from '@/components/cases/case-picker';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
     destroy as destroyLegalCase,
@@ -264,15 +264,12 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
                             id="case-edit-form"
                         >
                             <FormField label="Pilih perkara" id="edit-select">
-                                {tab === 'edit' && (
-                                    <CaseSelectize
-                                        id="edit-case-selectize"
-                                        cases={cases}
-                                        value={editForm.data.legal_case_id}
-                                        onChange={loadEditCase}
-                                        enabled
-                                    />
-                                )}
+                                <CasePicker
+                                    id="edit-case-picker"
+                                    cases={cases}
+                                    value={editForm.data.legal_case_id}
+                                    onChange={loadEditCase}
+                                />
                             </FormField>
                             <FormField
                                 label="Nomor perkara"
@@ -325,20 +322,17 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
                     <TabsContent value="delete" className="mt-3">
                         <div className="grid gap-3">
                             <FormField label="Pilih perkara" id="delete-select">
-                                {tab === 'delete' && (
-                                    <CaseSelectize
-                                        id="delete-case-selectize"
-                                        cases={cases}
-                                        value={deleteForm.data.legal_case_id}
-                                        onChange={(legalCaseId) =>
-                                            deleteForm.setData(
-                                                'legal_case_id',
-                                                legalCaseId,
-                                            )
-                                        }
-                                        enabled
-                                    />
-                                )}
+                                <CasePicker
+                                    id="delete-case-picker"
+                                    cases={cases}
+                                    value={deleteForm.data.legal_case_id}
+                                    onChange={(legalCaseId) =>
+                                        deleteForm.setData(
+                                            'legal_case_id',
+                                            legalCaseId,
+                                        )
+                                    }
+                                />
                             </FormField>
                             {selectedForDelete && (
                                 <p className="rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-2 text-xs text-destructive">
