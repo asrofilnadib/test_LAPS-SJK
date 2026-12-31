@@ -1,3 +1,4 @@
+import { CaseCrudDialog } from '@/components/cases/case-crud-dialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -161,16 +162,22 @@ function CaseRowForm({ legalCase, onSelect, isSelected }: CaseRowFormProps) {
                 />
                 <FieldError message={form.errors.notes} />
             </TableCell>
-            <TableCell className="px-2 py-2.5 text-right" onClick={stopRowClick}>
-                <Button
-                    type="button"
-                    size="sm"
-                    className="h-8 px-2.5 text-xs"
-                    onClick={submit}
-                    disabled={form.processing}
-                >
-                    {form.processing ? '…' : 'Simpan'}
-                </Button>
+            <TableCell
+                className="px-2 py-2.5 text-center align-middle"
+                onClick={stopRowClick}
+            >
+                <div className="flex justify-center">
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        className="h-8 min-w-16 px-3 text-xs font-medium"
+                        onClick={submit}
+                        disabled={form.processing}
+                    >
+                        {form.processing ? '…' : 'Simpan'}
+                    </Button>
+                </div>
             </TableCell>
         </TableRow>
     );
@@ -302,13 +309,19 @@ export default function CasesIndex() {
                     )}
                 >
                     <Card className="min-w-0">
-                        <CardHeader className="border-b px-4 py-3">
-                            <CardTitle className="text-base">
-                                Daftar Perkara
-                            </CardTitle>
-                            <CardDescription className="text-xs">
-                                Klik baris untuk riwayat di sisi kanan.
-                            </CardDescription>
+                        <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0 border-b px-4 py-3">
+                            <div className="min-w-0 space-y-1">
+                                <CardTitle className="text-base">
+                                    Daftar Perkara
+                                </CardTitle>
+                                <CardDescription className="text-xs">
+                                    Klik baris untuk riwayat di sisi kanan.
+                                </CardDescription>
+                            </div>
+                            <CaseCrudDialog
+                                cases={cases}
+                                selectedCaseId={selectedId}
+                            />
                         </CardHeader>
                         <CardContent className="p-0">
                             <Table className="table-fixed">
@@ -332,7 +345,9 @@ export default function CasesIndex() {
                                         <TableHead className="px-3 text-xs">
                                             Catatan
                                         </TableHead>
-                                        <TableHead className="w-[4.5rem] px-2 text-xs" />
+                                        <TableHead className="w-[5.25rem] px-2 text-center text-xs">
+                                            Aksi
+                                        </TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>

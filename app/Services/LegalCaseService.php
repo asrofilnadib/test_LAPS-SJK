@@ -11,6 +11,39 @@ class LegalCaseService
 {
     public function __construct(private CaseWorkflowService $workflow) {}
 
+    /**
+     * @param  array{case_number: string, title: string, pic: string}  $data
+     */
+    public function create(array $data): LegalCase
+    {
+        return LegalCase::query()->create([
+            'case_number' => $data['case_number'],
+            'title' => $data['title'],
+            'pic' => $data['pic'],
+            'stage' => CaseStage::Registration,
+        ]);
+    }
+
+    /**
+     * @param  array{case_number: string, title: string, pic: string}  $data
+     */
+    public function updateDetails(LegalCase $legalCase, array $data): LegalCase
+    {
+        $legalCase->fill([
+            'case_number' => $data['case_number'],
+            'title' => $data['title'],
+            'pic' => $data['pic'],
+        ]);
+        $legalCase->save();
+
+        return $legalCase->fresh(['statusHistories']);
+    }
+
+    public function delete(LegalCase $legalCase): void
+    {
+        $legalCase->delete();
+    }
+
     public function update(
         LegalCase $legalCase,
         CaseStage $targetStage,

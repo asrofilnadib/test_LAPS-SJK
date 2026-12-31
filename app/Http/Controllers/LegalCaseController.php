@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\CaseStage;
+use App\Http\Requests\StoreLegalCaseRequest;
+use App\Http\Requests\UpdateLegalCaseDetailsRequest;
 use App\Http\Requests\UpdateLegalCaseStatusRequest;
 use App\Models\LegalCase;
 use App\Services\CaseWorkflowService;
@@ -69,5 +71,39 @@ class LegalCaseController extends Controller
         return redirect()
             ->route('cases.index')
             ->with('success', 'Perkara berhasil diperbarui.');
+    }
+
+    public function store(
+        StoreLegalCaseRequest $request,
+        LegalCaseService $legalCaseService,
+    ): RedirectResponse {
+        $legalCaseService->create($request->validated());
+
+        return redirect()
+            ->route('cases.index')
+            ->with('success', 'Perkara baru berhasil ditambahkan.');
+    }
+
+    public function updateDetails(
+        UpdateLegalCaseDetailsRequest $request,
+        LegalCase $legalCase,
+        LegalCaseService $legalCaseService,
+    ): RedirectResponse {
+        $legalCaseService->updateDetails($legalCase, $request->validated());
+
+        return redirect()
+            ->route('cases.index')
+            ->with('success', 'Data perkara berhasil diubah.');
+    }
+
+    public function destroy(
+        LegalCase $legalCase,
+        LegalCaseService $legalCaseService,
+    ): RedirectResponse {
+        $legalCaseService->delete($legalCase);
+
+        return redirect()
+            ->route('cases.index')
+            ->with('success', 'Perkara berhasil dihapus.');
     }
 }
