@@ -35,7 +35,9 @@ database/seeders/LegalCaseSeeder.php
 resources/js/components/ui/       # komponen shadcn (button, table, select, …)
 resources/js/pages/cases/index.tsx
 components.json                  # konfigurasi shadcn CLI
-routes/web.php
+routes/web.php              # halaman Inertia (GET /)
+routes/api.php              # mutasi perkara di prefix /api
+bootstrap/app.php           # mount api.php dengan middleware web + CSRF
 tests/Feature/LegalCaseStatusUpdateTest.php
 ```
 
@@ -81,6 +83,21 @@ composer run dev
 ```
 
 Buka `http://localhost:8000`.
+
+## API routes
+
+Semua mutasi data memakai prefix `/api` (nama route tetap `cases.*`):
+
+| Method | URI | Nama |
+| ------ | --- | ---- |
+| POST | `/api/legal-cases` | `cases.store` |
+| PATCH | `/api/legal-cases/{legalCase}` | `cases.update` |
+| PUT | `/api/legal-cases/{legalCase}/details` | `cases.update-details` |
+| DELETE | `/api/legal-cases/{legalCase}` | `cases.destroy` |
+
+Halaman utama tetap di `web.php`: `GET /` → Inertia.
+
+Frontend memanggil endpoint lewat Wayfinder: `@/actions/App/Http/Controllers/Api/LegalCaseController`.
 
 ## Logika alur tahap (workflow)
 

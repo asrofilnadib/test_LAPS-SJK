@@ -1,3 +1,4 @@
+import { update as updateLegalCase } from '@/actions/App/Http/Controllers/Api/LegalCaseController';
 import { CaseCrudDialog } from '@/components/cases/case-crud-dialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -80,7 +81,7 @@ function CaseRowForm({ legalCase, onSelect, isSelected }: CaseRowFormProps) {
 
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
-        form.patch(`/legal-cases/${legalCase.id}`, {
+        form.patch(updateLegalCase.url(legalCase.id), {
             preserveScroll: true,
             onSuccess: () => form.setData('notes', ''),
         });

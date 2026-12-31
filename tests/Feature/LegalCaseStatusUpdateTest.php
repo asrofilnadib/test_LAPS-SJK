@@ -50,7 +50,7 @@ it('menolak loncat tahap', function () {
         'stage' => CaseStage::Adjudication->value,
         'pic' => $legalCase->pic,
         'notes' => 'Coba loncat',
-    ])->assertSessionHasErrors('stage');
+    ])->assertInvalid(['stage']);
 
     expect($legalCase->fresh()->stage)->toBe(CaseStage::Registration);
     expect(LegalCaseStatusHistory::query()->count())->toBe(0);
@@ -63,7 +63,7 @@ it('mewajibkan catatan saat tahap berubah', function () {
         'stage' => CaseStage::Adjudication->value,
         'pic' => $legalCase->pic,
         'notes' => '',
-    ])->assertSessionHasErrors('notes');
+    ])->assertInvalid(['notes']);
 });
 
 it('mengizinkan ubah pic tanpa catatan jika tahap sama', function () {
@@ -87,5 +87,5 @@ it('menolak ubah tahap perkara yang sudah selesai', function () {
         'stage' => CaseStage::Decision->value,
         'pic' => $legalCase->pic,
         'notes' => 'Rollback',
-    ])->assertSessionHasErrors('stage');
+    ])->assertInvalid(['stage']);
 });

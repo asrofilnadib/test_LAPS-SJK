@@ -18,6 +18,11 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+    destroy as destroyLegalCase,
+    store as storeLegalCase,
+    updateDetails as updateLegalCaseDetails,
+} from '@/actions/App/Http/Controllers/Api/LegalCaseController';
 import type { LegalCaseRow } from '@/types/cases';
 import { router, useForm } from '@inertiajs/react';
 import { FolderKanbanIcon } from 'lucide-react';
@@ -110,7 +115,7 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
 
     const submitCreate = (event: React.FormEvent) => {
         event.preventDefault();
-        createForm.post('/legal-cases', {
+        createForm.post(storeLegalCase.url(), {
             preserveScroll: true,
             onSuccess: () => {
                 createForm.reset();
@@ -126,7 +131,7 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
             return;
         }
 
-        editForm.put(`/legal-cases/${id}/details`, {
+        editForm.put(updateLegalCaseDetails.url(id), {
             preserveScroll: true,
             onSuccess: () => setOpen(false),
         });
@@ -138,7 +143,7 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
             return;
         }
 
-        router.delete(`/legal-cases/${id}`, {
+        router.delete(destroyLegalCase.url(id), {
             preserveScroll: true,
             onSuccess: () => setOpen(false),
         });
