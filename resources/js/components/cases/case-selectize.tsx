@@ -2,6 +2,12 @@ import { $ } from '@/lib/selectize';
 import type { LegalCaseRow } from '@/types/cases';
 import { useEffect, useRef } from 'react';
 
+type SelectizeJQuery = ReturnType<typeof $> & {
+    selectize(
+        options: SelectizeOptions,
+    ): ReturnType<typeof $>;
+};
+
 type CaseSelectizeProps = {
     id: string;
     cases: LegalCaseRow[];
@@ -37,7 +43,7 @@ export function CaseSelectize({
 
         const $element = $(element);
 
-        $element.selectize({
+        ($element as SelectizeJQuery).selectize({
             placeholder,
             allowEmptyOption: true,
             maxItems: 1,
