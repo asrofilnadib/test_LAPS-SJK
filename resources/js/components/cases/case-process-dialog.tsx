@@ -40,7 +40,10 @@ export function CaseProcessDialog({
 }: CaseProcessDialogProps) {
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-lg">
+            <DialogContent
+                overlayClassName="bg-black/40"
+                className="z-[60] max-h-[min(90dvh,42rem)] overflow-y-auto bg-background p-5 shadow-xl sm:max-w-lg"
+            >
                 <DialogHeader>
                     <DialogTitle className="font-mono text-base tracking-tight">
                         {legalCase?.case_number ?? 'Proses perkara'}
