@@ -31,6 +31,9 @@ import { Head, useForm, usePage } from '@inertiajs/react';
 import { CheckCircle2Icon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
+const pageContainerClass =
+    'mx-auto w-full max-w-[min(100%,90rem)] px-4 sm:px-6 lg:px-8';
+
 function stageBadgeClass(stage: string): string {
     const map: Record<string, string> = {
         registration: 'border-slate-200 bg-slate-50 text-slate-800',
@@ -48,7 +51,7 @@ function FieldError({ message }: { message?: string }) {
         return null;
     }
 
-    return <p className="mt-1 text-xs text-destructive">{message}</p>;
+    return <p className="mt-0.5 text-[11px] text-destructive">{message}</p>;
 }
 
 type CaseRowFormProps = {
@@ -82,33 +85,35 @@ function CaseRowForm({ legalCase, onSelect, isSelected }: CaseRowFormProps) {
         });
     };
 
-  const stopRowClick = (event: React.MouseEvent) => {
+    const stopRowClick = (event: React.MouseEvent) => {
         event.stopPropagation();
     };
 
     return (
         <TableRow
-            className={cn(
-                'cursor-pointer',
-                isSelected && 'bg-accent/60',
-            )}
+            className={cn('cursor-pointer', isSelected && 'bg-accent/60')}
             onClick={onSelect}
         >
-            <TableCell className="font-mono text-sm font-medium">
+            <TableCell className="px-3 py-2.5 font-mono text-xs font-medium">
                 {legalCase.case_number}
             </TableCell>
-            <TableCell className="max-w-xs">
-                <span className="line-clamp-2 text-sm">{legalCase.title}</span>
+            <TableCell className="px-3 py-2.5 whitespace-normal">
+                <span className="line-clamp-2 text-sm leading-snug">
+                    {legalCase.title}
+                </span>
             </TableCell>
-            <TableCell>
+            <TableCell className="px-3 py-2.5">
                 <Badge
                     variant="outline"
-                    className={cn(stageBadgeClass(legalCase.stage))}
+                    className={cn(
+                        'h-5 max-w-full truncate text-[11px]',
+                        stageBadgeClass(legalCase.stage),
+                    )}
                 >
                     {legalCase.stage_label}
                 </Badge>
             </TableCell>
-            <TableCell onClick={stopRowClick}>
+            <TableCell className="px-3 py-2.5" onClick={stopRowClick}>
                 <Select
                     value={form.data.stage}
                     onValueChange={(value) => {
@@ -118,7 +123,7 @@ function CaseRowForm({ legalCase, onSelect, isSelected }: CaseRowFormProps) {
                     }}
                 >
                     <SelectTrigger
-                        className="w-full min-w-[9rem]"
+                        className="h-8 w-full min-w-0"
                         size="sm"
                         aria-invalid={!!form.errors.stage}
                     >
@@ -134,40 +139,113 @@ function CaseRowForm({ legalCase, onSelect, isSelected }: CaseRowFormProps) {
                 </Select>
                 <FieldError message={form.errors.stage} />
             </TableCell>
-            <TableCell onClick={stopRowClick}>
+            <TableCell className="px-3 py-2.5" onClick={stopRowClick}>
                 <Input
                     value={form.data.pic}
                     onChange={(e) => form.setData('pic', e.target.value)}
-                    className="min-w-[8rem]"
+                    className="h-8 min-w-0"
                     aria-invalid={!!form.errors.pic}
                 />
                 <FieldError message={form.errors.pic} />
             </TableCell>
-            <TableCell onClick={stopRowClick}>
+            <TableCell
+                className="px-3 py-2.5 whitespace-normal"
+                onClick={stopRowClick}
+            >
                 <Input
                     value={form.data.notes}
                     onChange={(e) => form.setData('notes', e.target.value)}
-                    placeholder={
-                        stageWillChange
-                            ? 'Catatan wajib'
-                            : 'Opsional jika hanya ubah PIC'
-                    }
-                    className="min-w-[10rem]"
+                    placeholder={stageWillChange ? 'Catatan wajib' : 'Opsional'}
+                    className="h-8 min-w-0"
                     aria-invalid={!!form.errors.notes}
                 />
                 <FieldError message={form.errors.notes} />
             </TableCell>
-            <TableCell className="text-right" onClick={stopRowClick}>
+            <TableCell className="px-2 py-2.5 text-right" onClick={stopRowClick}>
                 <Button
                     type="button"
                     size="sm"
+                    className="h-8 px-2.5 text-xs"
                     onClick={submit}
                     disabled={form.processing}
                 >
-                    {form.processing ? 'Menyimpan…' : 'Simpan'}
+                    {form.processing ? '…' : 'Simpan'}
                 </Button>
             </TableCell>
         </TableRow>
+    );
+}
+
+function HistoryPanel({
+    selectedCase,
+}: {
+    selectedCase: LegalCaseRow | null;
+}) {
+    return (
+        <Card className="flex h-full flex-col lg:max-h-[calc(100vh-11rem)]">
+            <CardHeader className="gap-0 border-b px-3 py-2.5">
+                <CardTitle className="text-sm font-medium">
+                    Riwayat
+                    {selectedCase && (
+                        <span className="ml-1.5 font-mono text-xs font-normal text-muted-foreground">
+                            {selectedCase.case_number}
+                        </span>
+                    )}
+                </CardTitle>
+                {!selectedCase && (
+                    <CardDescription className="text-xs">
+                        Pilih baris di tabel.
+                    </CardDescription>
+                )}
+            </CardHeader>
+            <CardContent className="min-h-0 flex-1 p-0">
+                <ScrollArea className="h-full max-h-80 lg:max-h-none">
+                    <div className="space-y-2 p-2">
+                        {!selectedCase && (
+                            <p className="px-1 py-2 text-xs text-muted-foreground">
+                                Belum ada perkara dipilih.
+                            </p>
+                        )}
+                        {selectedCase?.histories.length === 0 && (
+                            <p className="px-1 py-2 text-xs text-muted-foreground">
+                                Belum ada perubahan tahap.
+                            </p>
+                        )}
+                        {selectedCase?.histories.map((entry) => (
+                            <div
+                                key={entry.id}
+                                className="rounded-md border border-border/80 bg-muted/20 px-2 py-1.5"
+                            >
+                                <p className="text-xs leading-tight font-medium">
+                                    {entry.from_stage_label}
+                                    <span className="mx-1 text-muted-foreground">
+                                        →
+                                    </span>
+                                    {entry.to_stage_label}
+                                </p>
+                                <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted-foreground">
+                                    {entry.notes}
+                                </p>
+                                {entry.created_at && (
+                                    <time
+                                        className="mt-1 block text-[10px] text-muted-foreground/80"
+                                        dateTime={entry.created_at}
+                                    >
+                                        {new Date(entry.created_at).toLocaleString(
+                                            'id-ID',
+                                            {
+                                                dateStyle: 'short',
+                                                timeStyle: 'short',
+                                            },
+                                        )}
+                                    </time>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </ScrollArea>
+            </CardContent>
+        </Card>
     );
 }
 
@@ -187,49 +265,74 @@ export default function CasesIndex() {
             <Head title="Manajemen Perkara" />
             <div className="min-h-screen bg-muted/40">
                 <header className="border-b bg-background">
-                    <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-6 sm:px-6 lg:px-8">
+                    <div
+                        className={cn(
+                            pageContainerClass,
+                            'flex flex-col gap-1 py-5',
+                        )}
+                    >
                         <p className="text-xs font-semibold tracking-widest text-primary uppercase">
                             LAPS SJK
                         </p>
-                        <h1 className="text-2xl font-semibold tracking-tight">
+                        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
                             Mini App — Manajemen Perkara
                         </h1>
-                        <p className="max-w-2xl text-sm text-muted-foreground">
-                            Kelola tahap perkara, PIC, dan riwayat perubahan status dalam
-                            satu halaman. Tahap hanya boleh maju berurutan (tidak boleh
-                            dilewati).
+                        <p className="max-w-3xl text-sm text-muted-foreground">
+                            Kelola tahap perkara, PIC, dan riwayat perubahan
+                            status. Tahap hanya boleh maju berurutan.
                         </p>
                     </div>
                 </header>
 
                 {flash.success && (
-                    <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
-                        <Alert className="border-emerald-200 bg-emerald-50 text-emerald-950">
-                            <CheckCircle2Icon className="text-emerald-600" />
-                            <AlertDescription>{flash.success}</AlertDescription>
+                    <div className={cn(pageContainerClass, 'pt-3')}>
+                        <Alert className="border-emerald-200 bg-emerald-50 py-2 text-emerald-950">
+                            <CheckCircle2Icon className="size-4 text-emerald-600" />
+                            <AlertDescription className="text-sm">
+                                {flash.success}
+                            </AlertDescription>
                         </Alert>
                     </div>
                 )}
 
-                <main className="mx-auto max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:flex lg:px-8">
-                    <Card className="min-w-0 flex-1">
-                        <CardHeader className="border-b">
-                            <CardTitle>Daftar Perkara</CardTitle>
-                            <CardDescription>
-                                Pilih baris untuk melihat riwayat di panel kanan.
+                <main
+                    className={cn(
+                        pageContainerClass,
+                        'grid gap-4 py-5 lg:grid-cols-[minmax(0,1fr)_15.5rem] lg:items-start',
+                    )}
+                >
+                    <Card className="min-w-0">
+                        <CardHeader className="border-b px-4 py-3">
+                            <CardTitle className="text-base">
+                                Daftar Perkara
+                            </CardTitle>
+                            <CardDescription className="text-xs">
+                                Klik baris untuk riwayat di sisi kanan.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="p-0">
-                            <Table>
+                            <Table className="table-fixed">
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead>No. Perkara</TableHead>
-                                        <TableHead>Judul / Para Pihak</TableHead>
-                                        <TableHead>Tahap saat ini</TableHead>
-                                        <TableHead>Ubah ke tahap</TableHead>
-                                        <TableHead>PIC</TableHead>
-                                        <TableHead>Catatan</TableHead>
-                                        <TableHead className="w-[5.5rem]" />
+                                        <TableHead className="w-[6.75rem] px-3 text-xs">
+                                            No.
+                                        </TableHead>
+                                        <TableHead className="min-w-[12rem] px-3 text-xs">
+                                            Judul / Para Pihak
+                                        </TableHead>
+                                        <TableHead className="w-[6.25rem] px-3 text-xs">
+                                            Tahap
+                                        </TableHead>
+                                        <TableHead className="w-[8.5rem] px-3 text-xs">
+                                            Ubah tahap
+                                        </TableHead>
+                                        <TableHead className="w-[7.5rem] px-3 text-xs">
+                                            PIC
+                                        </TableHead>
+                                        <TableHead className="px-3 text-xs">
+                                            Catatan
+                                        </TableHead>
+                                        <TableHead className="w-[4.5rem] px-2 text-xs" />
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -237,7 +340,9 @@ export default function CasesIndex() {
                                         <CaseRowForm
                                             key={legalCase.id}
                                             legalCase={legalCase}
-                                            isSelected={selectedId === legalCase.id}
+                                            isSelected={
+                                                selectedId === legalCase.id
+                                            }
                                             onSelect={() =>
                                                 setSelectedId(legalCase.id)
                                             }
@@ -257,66 +362,9 @@ export default function CasesIndex() {
                         </CardContent>
                     </Card>
 
-                    <Card className="mt-6 w-full shrink-0 lg:mt-0 lg:w-96">
-                        <CardHeader className="border-b">
-                            <CardTitle>Riwayat perubahan</CardTitle>
-                            {selectedCase ? (
-                                <CardDescription className="font-mono text-xs">
-                                    {selectedCase.case_number}
-                                </CardDescription>
-                            ) : (
-                                <CardDescription>
-                                    Pilih perkara dari tabel.
-                                </CardDescription>
-                            )}
-                        </CardHeader>
-                        <CardContent className="p-0">
-                            <ScrollArea className="h-[32rem] p-4">
-                                <div className="space-y-3">
-                                    {!selectedCase && (
-                                        <p className="text-sm text-muted-foreground">
-                                            Pilih baris perkara untuk melihat riwayat.
-                                        </p>
-                                    )}
-                                    {selectedCase?.histories.length === 0 && (
-                                        <p className="text-sm text-muted-foreground">
-                                            Belum ada perubahan tahap tercatat.
-                                        </p>
-                                    )}
-                                    {selectedCase?.histories.map((entry) => (
-                                        <Card
-                                            key={entry.id}
-                                            size="sm"
-                                            className="bg-muted/30"
-                                        >
-                                            <CardHeader className="gap-1 px-3 py-3">
-                                                <CardTitle className="text-sm font-medium">
-                                                    {entry.from_stage_label}{' '}
-                                                    <span className="text-muted-foreground">
-                                                        →
-                                                    </span>{' '}
-                                                    {entry.to_stage_label}
-                                                </CardTitle>
-                                                <CardDescription className="text-foreground/80">
-                                                    {entry.notes}
-                                                </CardDescription>
-                                                {entry.created_at && (
-                                                    <time
-                                                        className="text-xs text-muted-foreground"
-                                                        dateTime={entry.created_at}
-                                                    >
-                                                        {new Date(
-                                                            entry.created_at,
-                                                        ).toLocaleString('id-ID')}
-                                                    </time>
-                                                )}
-                                            </CardHeader>
-                                        </Card>
-                                    ))}
-                                </div>
-                            </ScrollArea>
-                        </CardContent>
-                    </Card>
+                    <div className="min-w-0 lg:sticky lg:top-4">
+                        <HistoryPanel selectedCase={selectedCase} />
+                    </div>
                 </main>
             </div>
         </>
