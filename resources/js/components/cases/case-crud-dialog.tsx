@@ -10,13 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { CaseSelectize } from '@/components/cases/case-selectize';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
     destroy as destroyLegalCase,
@@ -100,6 +94,10 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
     }, [open, selectedCaseId, cases]);
 
     const loadEditCase = (id: string) => {
+        if (!id) {
+            return;
+        }
+
         const match = cases.find((c) => c.id === Number(id));
         if (!match) {
             return;
@@ -131,7 +129,7 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
             return;
         }
 
-        editForm.put(updateLegalCaseDetails.url(id), {
+        editForm.put(updateLegalCaseDetails.url(Number(id)), {
             preserveScroll: true,
             onSuccess: () => setOpen(false),
         });
@@ -143,7 +141,7 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
             return;
         }
 
-        router.delete(destroyLegalCase.url(id), {
+        router.delete(destroyLegalCase.url(Number(id)), {
             preserveScroll: true,
             onSuccess: () => setOpen(false),
         });
@@ -244,28 +242,12 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
                             id="case-edit-form"
                         >
                             <FormField label="Pilih perkara" id="edit-select">
-                                <Select
+                                <CaseSelectize
+                                    id="edit-case-selectize"
+                                    cases={cases}
                                     value={editForm.data.legal_case_id}
-                                    onValueChange={(value) => {
-                                        if (value !== null) {
-                                            loadEditCase(String(value));
-                                        }
-                                    }}
-                                >
-                                    <SelectTrigger className="w-full">
-                                        <SelectValue placeholder="Pilih perkara" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {cases.map((legalCase) => (
-                                            <SelectItem
-                                                key={legalCase.id}
-                                                value={String(legalCase.id)}
-                                            >
-                                                {legalCase.case_number}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                    onChange={loadEditCase}
+                                />
                             </FormField>
                             <FormField
                                 label="Nomor perkara"
@@ -318,31 +300,17 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
                     <TabsContent value="delete" className="mt-3">
                         <div className="grid gap-3">
                             <FormField label="Pilih perkara" id="delete-select">
-                                <Select
+                                <CaseSelectize
+                                    id="delete-case-selectize"
+                                    cases={cases}
                                     value={deleteForm.data.legal_case_id}
-                                    onValueChange={(value) => {
-                                        if (value !== null) {
-                                            deleteForm.setData(
-                                                'legal_case_id',
-                                                String(value),
-                                            );
-                                        }
-                                    }}
-                                >
-                                    <SelectTrigger className="w-full">
-                                        <SelectValue placeholder="Pilih perkara" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {cases.map((legalCase) => (
-                                            <SelectItem
-                                                key={legalCase.id}
-                                                value={String(legalCase.id)}
-                                            >
-                                                {legalCase.case_number}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                    onChange={(legalCaseId) =>
+                                        deleteForm.setData(
+                                            'legal_case_id',
+                                            legalCaseId,
+                                        )
+                                    }
+                                />
                             </FormField>
                             {selectedForDelete && (
                                 <p className="rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-2 text-xs text-destructive">
