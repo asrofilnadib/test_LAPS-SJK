@@ -9,15 +9,18 @@ use Illuminate\Support\Facades\DB;
 
 class LegalCaseService
 {
-    public function __construct(private CaseWorkflowService $workflow) {}
+    public function __construct(
+        private CaseWorkflowService $workflow,
+        private LegalCaseNumberGenerator $caseNumbers,
+    ) {}
 
     /**
-     * @param  array{case_number: string, title: string, pic: string}  $data
+     * @param  array{title: string, pic: string}  $data
      */
     public function create(array $data): LegalCase
     {
         return LegalCase::query()->create([
-            'case_number' => $data['case_number'],
+            'case_number' => $this->caseNumbers->next(),
             'title' => $data['title'],
             'pic' => $data['pic'],
             'stage' => CaseStage::Registration,

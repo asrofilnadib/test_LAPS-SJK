@@ -6,20 +6,39 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('menambahkan perkara baru', function () {
+it('menambahkan perkara baru dengan nomor otomatis', function () {
     $payload = [
-        'case_number' => 'LAPS-TEST-001',
         'title' => 'Uji tambah perkara',
         'pic' => 'Tester',
     ];
 
+    $year = now()->year;
+
     $this->post(route('cases.store'), $payload)
         ->assertRedirect(route('cases.index'));
 
-    $this->assertDatabaseHas('legal_cases', [
-        ...$payload,
-        'stage' => CaseStage::Registration->value,
+    $legalCase = LegalCase::query()->first();
+
+    expect($legalCase)
+        ->not->toBeNull()
+        ->title->toBe('Uji tambah perkara')
+        ->pic->toBe('Tester')
+        ->stage->toBe(CaseStage::Registration)
+        ->case_number->toBe(sprintf('LAPS-%d-001', $year));
+});
+
+it('menaikkan nomor perkara otomatis secara berurutan', function () {
+    LegalCase::factory()->create([
+        'case_number' => sprintf('LAPS-%d-005', now()->year),
     ]);
+
+    $this->post(route('cases.store'), [
+        'title' => 'Perkara keenam',
+        'pic' => 'Tester',
+    ])->assertRedirect(route('cases.index'));
+
+    expect(LegalCase::query()->orderByDesc('id')->first())
+        ->case_number->toBe(sprintf('LAPS-%d-006', now()->year));
 });
 
 it('mengubah detail perkara', function () {

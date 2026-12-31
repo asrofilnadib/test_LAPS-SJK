@@ -5,6 +5,7 @@ Studi kasus mini aplikasi manajemen perkara (satu halaman): tabel perkara, perub
 ## Ringkasan fitur
 
 - Daftar perkara: nomor, judul/para pihak, tahap saat ini, dropdown tahap berikutnya, PIC, catatan, dan tombol simpan.
+- Perkara baru: nomor otomatis `LAPS-{tahun}-001`, `002`, … (unik, tanpa input manual).
 - Riwayat: setiap perubahan tahap dicatat (tahap lama → baru, catatan, waktu) dan ditampilkan di panel kanan.
 - Validasi: tahap tidak boleh dilewati; catatan wajib saat tahap berubah.
 - Tanpa autentikasi (langsung akses halaman utama).

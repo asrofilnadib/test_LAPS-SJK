@@ -58,7 +58,6 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
     const [tab, setTab] = useState('create');
 
     const createForm = useForm({
-        case_number: '',
         title: '',
         pic: '',
     });
@@ -205,22 +204,13 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
                             className="grid gap-3"
                             id="case-create-form"
                         >
-                            <FormField
-                                label="Nomor perkara"
-                                id="create-case-number"
-                                error={createForm.errors.case_number}
-                            >
-                                <Input
-                                    id="create-case-number"
-                                    value={createForm.data.case_number}
-                                    onChange={(e) =>
-                                        createForm.setData(
-                                            'case_number',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                            </FormField>
+                            <p className="rounded-md border border-dashed border-border/80 bg-muted/30 px-2.5 py-2 text-xs text-muted-foreground">
+                                Nomor perkara digenerate otomatis (
+                                <span className="font-mono text-foreground">
+                                    LAPS-{new Date().getFullYear()}-###
+                                </span>
+                                ) dan dipastikan unik oleh sistem.
+                            </p>
                             <FormField
                                 label="Judul / para pihak"
                                 id="create-title"
