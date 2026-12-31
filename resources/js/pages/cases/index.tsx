@@ -1,8 +1,5 @@
-import { update as updateLegalCase } from '@/actions/App/Http/Controllers/Api/LegalCaseController';
 import { CaseCrudDialog } from '@/components/cases/case-crud-dialog';
-import { seamlessMutationOptions } from '@/lib/inertia-seamless';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { CasesDataTable } from '@/components/cases/cases-data-table';
 import {
     Card,
     CardContent,
@@ -10,181 +7,14 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import type { CasesIndexPageProps, LegalCaseRow } from '@/types/cases';
-import { Head, useForm, usePage } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 
 const pageContainerClass =
     'mx-auto w-full max-w-[min(100%,90rem)] px-4 sm:px-6 lg:px-8';
-
-function stageBadgeClass(stage: string): string {
-    const map: Record<string, string> = {
-        registration: 'border-slate-200 bg-slate-50 text-slate-800',
-        mediation: 'border-sky-200 bg-sky-50 text-sky-900',
-        adjudication: 'border-amber-200 bg-amber-50 text-amber-900',
-        decision: 'border-violet-200 bg-violet-50 text-violet-900',
-        completed: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-    };
-
-    return map[stage] ?? '';
-}
-
-function FieldError({ message }: { message?: string }) {
-    if (!message) {
-        return null;
-    }
-
-    return <p className="mt-0.5 text-[11px] text-destructive">{message}</p>;
-}
-
-type CaseRowFormProps = {
-    legalCase: LegalCaseRow;
-    onSelect: () => void;
-    isSelected: boolean;
-};
-
-function CaseRowForm({ legalCase, onSelect, isSelected }: CaseRowFormProps) {
-    const form = useForm({
-        stage: legalCase.stage,
-        pic: legalCase.pic,
-        notes: '',
-    });
-
-    const stageWillChange = form.data.stage !== legalCase.stage;
-
-    useEffect(() => {
-        form.setData((data) => ({
-            ...data,
-            stage: legalCase.stage,
-            pic: legalCase.pic,
-        }));
-    }, [legalCase.stage, legalCase.pic]);
-
-    const submit = (event: React.FormEvent) => {
-        event.preventDefault();
-        form.patch(
-            updateLegalCase.url(legalCase.id),
-            seamlessMutationOptions({
-                successMessage: 'Perkara berhasil diperbarui.',
-                onSuccess: () => form.setData('notes', ''),
-            }),
-        );
-    };
-
-    const stopRowClick = (event: React.MouseEvent) => {
-        event.stopPropagation();
-    };
-
-    return (
-        <TableRow
-            className={cn('cursor-pointer', isSelected && 'bg-accent/60')}
-            onClick={onSelect}
-        >
-            <TableCell className="px-3 py-2.5 font-mono text-xs font-medium">
-                {legalCase.case_number}
-            </TableCell>
-            <TableCell className="px-3 py-2.5 whitespace-normal">
-                <span className="line-clamp-2 text-sm leading-snug">
-                    {legalCase.title}
-                </span>
-            </TableCell>
-            <TableCell className="px-3 py-2.5">
-                <Badge
-                    variant="outline"
-                    className={cn(
-                        'h-5 max-w-full truncate text-[11px]',
-                        stageBadgeClass(legalCase.stage),
-                    )}
-                >
-                    {legalCase.stage_label}
-                </Badge>
-            </TableCell>
-            <TableCell className="px-3 py-2.5" onClick={stopRowClick}>
-                <Select
-                    value={form.data.stage}
-                    onValueChange={(value) => {
-                        if (value !== null) {
-                            form.setData('stage', String(value));
-                        }
-                    }}
-                >
-                    <SelectTrigger
-                        className="h-8 w-full min-w-0"
-                        size="sm"
-                        aria-invalid={!!form.errors.stage}
-                    >
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {legalCase.allowed_stages.map((option) => (
-                            <SelectItem key={option.value} value={option.value}>
-                                {option.label}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-                <FieldError message={form.errors.stage} />
-            </TableCell>
-            <TableCell className="px-3 py-2.5" onClick={stopRowClick}>
-                <Input
-                    value={form.data.pic}
-                    onChange={(e) => form.setData('pic', e.target.value)}
-                    className="h-8 min-w-0"
-                    aria-invalid={!!form.errors.pic}
-                />
-                <FieldError message={form.errors.pic} />
-            </TableCell>
-            <TableCell
-                className="px-3 py-2.5 whitespace-normal"
-                onClick={stopRowClick}
-            >
-                <Input
-                    value={form.data.notes}
-                    onChange={(e) => form.setData('notes', e.target.value)}
-                    placeholder={stageWillChange ? 'Catatan wajib' : 'Opsional'}
-                    className="h-8 min-w-0"
-                    aria-invalid={!!form.errors.notes}
-                />
-                <FieldError message={form.errors.notes} />
-            </TableCell>
-            <TableCell
-                className="px-2 py-2.5 text-center align-middle"
-                onClick={stopRowClick}
-            >
-                <div className="flex justify-center">
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="secondary"
-                        className="h-8 min-w-16 px-3 text-xs font-medium"
-                        onClick={submit}
-                        disabled={form.processing}
-                    >
-                        {form.processing ? '…' : 'Simpan'}
-                    </Button>
-                </div>
-            </TableCell>
-        </TableRow>
-    );
-}
 
 function HistoryPanel({
     selectedCase,
@@ -317,7 +147,8 @@ export default function CasesIndex() {
                                     Daftar Perkara
                                 </CardTitle>
                                 <CardDescription className="text-xs">
-                                    Klik baris untuk riwayat di sisi kanan.
+                                    Data table dengan sort, filter, dan
+                                    paginasi. Klik baris untuk riwayat.
                                 </CardDescription>
                             </div>
                             <CaseCrudDialog
@@ -326,48 +157,7 @@ export default function CasesIndex() {
                             />
                         </CardHeader>
                         <CardContent className="p-0">
-                            <Table className="table-fixed">
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead className="w-[6.75rem] px-3 text-xs">
-                                            No.
-                                        </TableHead>
-                                        <TableHead className="min-w-[12rem] px-3 text-xs">
-                                            Judul / Para Pihak
-                                        </TableHead>
-                                        <TableHead className="w-[6.25rem] px-3 text-xs">
-                                            Tahap
-                                        </TableHead>
-                                        <TableHead className="w-[8.5rem] px-3 text-xs">
-                                            Ubah tahap
-                                        </TableHead>
-                                        <TableHead className="w-[7.5rem] px-3 text-xs">
-                                            PIC
-                                        </TableHead>
-                                        <TableHead className="px-3 text-xs">
-                                            Catatan
-                                        </TableHead>
-                                        <TableHead className="w-[5.25rem] px-2 text-center text-xs">
-                                            Aksi
-                                        </TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {cases.map((legalCase) => (
-                                        <CaseRowForm
-                                            key={legalCase.id}
-                                            legalCase={legalCase}
-                                            isSelected={
-                                                selectedId === legalCase.id
-                                            }
-                                            onSelect={() =>
-                                                setSelectedId(legalCase.id)
-                                            }
-                                        />
-                                    ))}
-                                </TableBody>
-                            </Table>
-                            {cases.length === 0 && (
+                            {cases.length === 0 ? (
                                 <p className="px-4 py-8 text-center text-sm text-muted-foreground">
                                     Belum ada perkara. Jalankan{' '}
                                     <code className="rounded bg-muted px-1 py-0.5 text-xs">
@@ -375,6 +165,12 @@ export default function CasesIndex() {
                                     </code>
                                     .
                                 </p>
+                            ) : (
+                                <CasesDataTable
+                                    data={cases}
+                                    selectedId={selectedId}
+                                    onSelectRow={setSelectedId}
+                                />
                             )}
                         </CardContent>
                     </Card>

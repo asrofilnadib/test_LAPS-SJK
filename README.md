@@ -15,7 +15,7 @@ Studi kasus mini aplikasi manajemen perkara (satu halaman): tabel perkara, perub
 | --------- | ---------------------------------- |
 | Backend   | Laravel 13, PHP 8.3                |
 | Frontend  | React 19 + Inertia.js v3           |
-| UI        | shadcn/ui + [Selectize](https://selectize.dev) (pilih perkara di modal CRUD) |
+| UI        | shadcn/ui, Data Table ([TanStack Table](https://tanstack.com/table) v8), [Selectize](https://selectize.dev) |
 | Styling   | Tailwind CSS v4                    |
 | Database  | MySQL 8 (atau SQLite untuk testing) |
 
