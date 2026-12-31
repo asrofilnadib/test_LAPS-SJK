@@ -74,22 +74,29 @@ export function CasePicker({
             >
                 <span
                     className={cn(
-                        'min-w-0 truncate text-left text-sm',
+                        'flex min-w-0 flex-1 items-center gap-1 overflow-hidden text-left text-sm',
                         !selected && 'text-muted-foreground',
                     )}
+                    title={
+                        selected
+                            ? `${selected.case_number} — ${selected.title}`
+                            : undefined
+                    }
                 >
                     {selected ? (
                         <>
-                            <span className="font-mono text-xs font-medium">
+                            <span className="shrink-0 font-mono text-xs font-medium">
                                 {selected.case_number}
                             </span>
-                            <span className="mx-1 text-muted-foreground">
+                            <span className="shrink-0 text-muted-foreground">
                                 ·
                             </span>
-                            <span className="text-xs">{selected.title}</span>
+                            <span className="min-w-0 truncate text-xs">
+                                {selected.title}
+                            </span>
                         </>
                     ) : (
-                        placeholder
+                        <span className="truncate">{placeholder}</span>
                     )}
                 </span>
                 <ChevronDownIcon className="size-4 shrink-0 text-muted-foreground" />

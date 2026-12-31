@@ -127,10 +127,6 @@ export default function CasesIndex() {
                         <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
                             Mini App — Manajemen Perkara
                         </h1>
-                        <p className="max-w-3xl text-sm text-muted-foreground">
-                            Kelola tahap perkara, PIC, dan riwayat perubahan
-                            status. Tahap hanya boleh maju berurutan.
-                        </p>
                     </div>
                 </header>
 

@@ -3,7 +3,6 @@ import {
     Dialog,
     DialogContent,
     DialogDescription,
-    DialogFooter,
     DialogHeader,
     DialogTitle,
     DialogTrigger,
@@ -182,16 +181,17 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
                 <FolderKanbanIcon className="size-4" />
                 Kelola data
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle>CRUD Perkara</DialogTitle>
-                    <DialogDescription>
-                        Tambah, ubah, atau hapus data master perkara. Perubahan
-                        tahap tetap dilakukan dari tabel utama.
-                    </DialogDescription>
-                </DialogHeader>
+            <DialogContent className="flex max-h-[min(90vh,36rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-md">
+                <div className="min-w-0 space-y-4 overflow-x-hidden overflow-y-auto p-4">
+                    <DialogHeader>
+                        <DialogTitle>CRUD Perkara</DialogTitle>
+                        <DialogDescription>
+                            Tambah, ubah, atau hapus data master perkara.
+                            Perubahan tahap tetap dilakukan dari tabel utama.
+                        </DialogDescription>
+                    </DialogHeader>
 
-                <Tabs value={tab} onValueChange={setTab}>
+                    <Tabs value={tab} onValueChange={setTab} className="min-w-0">
                     <TabsList className="grid w-full grid-cols-3">
                         <TabsTrigger value="create">Tambah</TabsTrigger>
                         <TabsTrigger value="edit">Ubah</TabsTrigger>
@@ -325,20 +325,23 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
                                 />
                             </FormField>
                             {selectedForDelete && (
-                                <p className="rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-2 text-xs text-destructive">
+                                <p className="rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-2 text-xs leading-relaxed break-words text-destructive">
                                     Hapus permanen{' '}
-                                    <span className="font-medium">
+                                    <span className="font-mono font-medium">
                                         {selectedForDelete.case_number}
                                     </span>
-                                    {' — '}
-                                    {selectedForDelete.title}
+                                    <span className="text-destructive/80">
+                                        {' — '}
+                                        {selectedForDelete.title}
+                                    </span>
                                 </p>
                             )}
                         </div>
                     </TabsContent>
-                </Tabs>
+                    </Tabs>
+                </div>
 
-                <DialogFooter className="gap-2 sm:justify-end">
+                <div className="flex shrink-0 justify-end gap-2 border-t border-border/80 bg-muted/50 p-4">
                     {tab === 'create' && (
                         <Button
                             type="submit"
@@ -370,7 +373,7 @@ export function CaseCrudDialog({ cases, selectedCaseId }: CaseCrudDialogProps) {
                             Hapus perkara
                         </Button>
                     )}
-                </DialogFooter>
+                </div>
             </DialogContent>
         </Dialog>
     );
